@@ -345,6 +345,31 @@ export!(HaskellParser);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn compliance_process(source: &str) -> String {
+        HaskellParser::process(source.to_string(), "haskell".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        HaskellParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("code.hs", "", "haskell"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "haskell",
+        language_ids: ["haskell"],
+        samples: [
+            &HaskellParser::example("haskell".to_string()).old,
+            &HaskellParser::example("haskell".to_string()).new,
+        ],
+        exported_grammar_id: HaskellParser::grammar_id,
+        exported_language_ids: HaskellParser::language_ids,
+    }
     use crate::exports::intentdiff::plugin::parser::Guest;
     use intentumdiff_plugin_sdk::testing as t;
 
